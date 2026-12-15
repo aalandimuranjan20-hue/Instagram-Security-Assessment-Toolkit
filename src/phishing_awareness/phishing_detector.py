@@ -1,4 +1,8 @@
+
 from urllib.parse import urlparse
+from ipaddress import ip_address
+import re
+
 from rich.console import Console
 from rich.table import Table
 
@@ -6,20 +10,65 @@ console = Console()
 
 
 def check_url(url):
-    parsed = urlparse(url)
-    domain = parsed.netloc.lower()
-
+    url = url.strip()
     warnings = []
 
-    if parsed.scheme != "https":
+    # Validate URL format
+    if not url:
+        console.print("[red]URL cannot be empty.[/red]")
+        return
+
+    if any(char.isspace() for char in url):
+        console.print("[red]Invalid URL: spaces detected.[/red]")
+        return
+
+    if not re.match(r"^https?://", url, re.IGNORECASE):
+        console.print(
+            "[red]Invalid URL: use http:// or https://[/red]"
+        )
+        return
+
+    parsed = urlparse(url)
+    domain = parsed.hostname
+
+    if not domain:
+        console.print("[red]Invalid URL: domain missing.[/red]")
+        return
+
+    domain = domain.lower()
+
+    # HTTPS check
+    if parsed.scheme.lower() != "https":
         warnings.append("Website does not use HTTPS")
 
-    if "@" in url:
+    # Suspicious @ symbol
+    if "@" in parsed.netloc:
         warnings.append("URL contains an @ symbol")
 
+    # Long URL check
     if len(url) > 100:
         warnings.append("Unusually long URL")
 
+    # IP address check
+    try:
+        ip_address(domain)
+        warnings.append("URL uses an IP address instead of a domain")
+    except ValueError:
+        pass
+
+    # Shortened URL check
+    shortened_domains = [
+        "bit.ly",
+        "tinyurl.com",
+        "t.co",
+        "is.gd",
+        "cutt.ly"
+    ]
+
+    if domain in shortened_domains:
+        warnings.append("URL uses a shortened domain")
+
+    # Suspicious keywords
     suspicious_words = [
         "login", "verify", "password",
         "free", "gift", "account", "security"
@@ -27,39 +76,40 @@ def check_url(url):
 
     for word in suspicious_words:
         if word in url.lower():
-            warnings.append(f"Suspicious keyword found: {word}")
+            warnings.append(
+                f"Potentially suspicious keyword: {word}"
+            )
 
-    table = Table(title="Phishing URL Assessment")
+    # Display results
+    table = Table(title="Advanced Phishing URL Assessment")
+
     table.add_column("Check", style="cyan")
     table.add_column("Result", style="green")
 
     table.add_row("Submitted URL", url)
-    table.add_row("Domain", domain if domain else "Missing")
-    table.add_row("HTTPS", "Yes" if parsed.scheme == "https" else "No")
-    table.add_row(
-        "Warnings",
-        str(len(warnings))
-    )
+    table.add_row("Domain", domain)
+    table.add_row("HTTPS", "Yes" if parsed.scheme.lower() == "https" else "No")
+    table.add_row("Warnings", str(len(warnings)))
 
     console.print(table)
 
     if warnings:
         console.print("\n[bold red]Warning signs detected:[/bold red]")
+
         for warning in warnings:
             console.print(f"[red]- {warning}[/red]")
     else:
-        console.print("\n[green]No basic warning signs detected.[/green]")
+        console.print(
+            "\n[green]No basic warning signs detected.[/green]"
+        )
 
     console.print(
-        "\n[yellow]Note: This is a basic educational check, "
-        "not a guarantee that a URL is safe or malicious.[/yellow]"
+        "\n[yellow]Educational assessment only. "
+        "Warnings do not prove a URL is malicious, "
+        "and no warnings do not guarantee safety.[/yellow]"
     )
 
 
 if __name__ == "__main__":
-    url = input("Enter a URL to assess: ").strip()
-
-    if url:
-        check_url(url)
-    else:
-        console.print("[red]URL cannot be empty.[/red]")
+    url = input("Enter a URL to assess: ")
+    check_url(url)
