@@ -138,3 +138,27 @@ Only perform security assessments on accounts and resources you own or have expl
 ## Author
 
 GitHub: [aalandimuranjan20-hue](https://github.com/aalandimuranjan20-hue)
+
+## Project Demonstration
+
+The following screenshots show the five modules tested successfully in Kali Linux.
+
+### 1. Main Menu
+![Main Menu](screenshots/01_main_menu.png)
+
+### 2. Public Profile URL Validation
+![Profile Validation](screenshots/02_profile_url_validation.png)
+
+### 3. Account Security Checklist
+![Security Checklist](screenshots/03_account_security_checklist.png)
+
+### 4. Phishing URL Assessment
+![Phishing Assessment](screenshots/04_phishing_url_assessment.png)
+
+### 5. Security Report Generation
+![Report Generation](screenshots/05_security_report_generation.png)
+
+### Testing Summary
+All five modules were executed successfully.
+
+**Note:** This is an educational toolkit. It does not access private Instagram data or automatically verify account settings.
