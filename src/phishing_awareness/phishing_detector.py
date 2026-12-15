@@ -28,8 +28,14 @@ def check_url(url):
         )
         return
 
-    parsed = urlparse(url)
-    domain = parsed.hostname
+    # Parse URL safely
+    try:
+        parsed = urlparse(url)
+        domain = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        console.print("[red]Invalid URL: malformed address.[/red]")
+        return
 
     if not domain:
         console.print("[red]Invalid URL: domain missing.[/red]")
@@ -88,7 +94,11 @@ def check_url(url):
 
     table.add_row("Submitted URL", url)
     table.add_row("Domain", domain)
-    table.add_row("HTTPS", "Yes" if parsed.scheme.lower() == "https" else "No")
+    table.add_row(
+        "HTTPS",
+        "Yes" if parsed.scheme.lower() == "https" else "No"
+    )
+    table.add_row("Port", str(port) if port is not None else "Default")
     table.add_row("Warnings", str(len(warnings)))
 
     console.print(table)

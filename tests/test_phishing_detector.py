@@ -35,6 +35,18 @@ class TestPhishingDetector(unittest.TestCase):
         check_url("")
         self.assertTrue(mock_print.called)
 
+    @patch("src.phishing_awareness.phishing_detector.console.print")
+    def test_malformed_ipv6_url(self, mock_print):
+        check_url("https://[invalid")
+        output = str(mock_print.call_args_list)
+        self.assertIn("malformed address", output)
+
+    @patch("src.phishing_awareness.phishing_detector.console.print")
+    def test_invalid_port(self, mock_print):
+        check_url("https://example.com:abc")
+        output = str(mock_print.call_args_list)
+        self.assertIn("malformed address", output)
+
 
 if __name__ == "__main__":
     unittest.main()
